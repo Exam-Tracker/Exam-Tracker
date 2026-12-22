@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SSC CGL Journey Tracker — Login</title>
+  <title>SSC CGL Journey Tracker</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -13,8 +13,8 @@
       --muted: #94a3b8;
       --accent: #38bdf8;
       --accent-hover: #0ea5e9;
-      --error: #f87171;
       --success: #4ade80;
+      --error: #f87171;
       --radius: 14px;
     }
 
@@ -29,144 +29,60 @@
       min-height: 100vh;
       background:
         radial-gradient(circle at top right, rgba(56, 189, 248, 0.14), transparent 40%),
-        radial-gradient(circle at bottom left, rgba(14, 165, 233, 0.1), transparent 40%),
         var(--bg);
       color: var(--text);
-      display: flex;
-      flex-direction: column;
-    }
-
-    .top-bar {
-      width: 100%;
-      padding: 20px 28px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .brand {
-      font-size: 1.05rem;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-    }
-
-    .brand span {
-      color: var(--accent);
-    }
-
-    .mode-slider {
-      position: relative;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px;
-      width: 210px;
-      user-select: none;
-    }
-
-    .mode-slider button {
-      position: relative;
-      z-index: 2;
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-size: 0.85rem;
-      font-weight: 600;
-      padding: 8px 0;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: color 0.25s ease;
-    }
-
-    .mode-slider button.active {
-      color: #0f172a;
-    }
-
-    .slider-thumb {
-      position: absolute;
-      z-index: 1;
-      top: 4px;
-      left: 4px;
-      width: calc(50% - 4px);
-      height: calc(100% - 8px);
-      background: var(--accent);
-      border-radius: 999px;
-      transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .mode-slider.register-mode .slider-thumb {
-      transform: translateX(100%);
-    }
-
-    .auth-wrapper {
-      flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 20px;
     }
 
-    .auth-card {
+    .card {
       width: 100%;
-      max-width: 420px;
+      max-width: 390px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 34px 30px;
+      padding: 34px 28px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-    }
-
-    .auth-header {
-      margin-bottom: 24px;
       text-align: center;
     }
 
-    .auth-header h1 {
-      font-size: 1.55rem;
+    .brand {
+      font-size: 0.9rem;
       font-weight: 700;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .brand span {
+      color: var(--accent);
+    }
+
+    h1 {
+      font-size: 1.5rem;
       margin-bottom: 6px;
     }
 
-    .auth-header p {
-      font-size: 0.9rem;
+    p.subtitle {
+      font-size: 0.88rem;
       color: var(--muted);
-    }
-
-    .form-viewport {
-      overflow: hidden;
-      width: 100%;
-    }
-
-    .form-track {
-      display: flex;
-      width: 200%;
-      transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .form-track.show-register {
-      transform: translateX(-50%);
+      margin-bottom: 24px;
     }
 
     form {
-      width: 50%;
-      padding: 0 2px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
-    }
-
-    .input-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      gap: 14px;
+      text-align: left;
     }
 
     label {
-      font-size: 0.85rem;
-      font-weight: 500;
+      font-size: 0.84rem;
       color: var(--muted);
+      font-weight: 500;
     }
 
     input {
@@ -178,7 +94,7 @@
       color: var(--text);
       font-size: 0.95rem;
       outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     input:focus {
@@ -186,8 +102,8 @@
       box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
     }
 
-    .submit-btn {
-      margin-top: 6px;
+    button.primary-btn {
+      margin-top: 4px;
       padding: 12px;
       border: none;
       border-radius: 10px;
@@ -196,46 +112,46 @@
       font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
-      transition: background 0.2s ease, transform 0.1s ease;
+      transition: background 0.2s;
     }
 
-    .submit-btn:hover {
+    button.primary-btn:hover {
       background: var(--accent-hover);
     }
 
-    .submit-btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .status-msg {
-      margin-top: 14px;
+    .status {
+      margin-top: 16px;
       min-height: 20px;
-      text-align: center;
       font-size: 0.85rem;
-      color: var(--accent);
     }
 
-    .status-msg.error { color: var(--error); }
-    .status-msg.success { color: var(--success); }
+    .status.success { color: var(--success); }
+    .status.error { color: var(--error); }
 
-    /* GitHub Token Setup Box */
-    .token-box {
+    details {
       margin-top: 20px;
-      padding-top: 16px;
+      padding-top: 14px;
       border-top: 1px solid var(--border);
-      font-size: 0.82rem;
+      text-align: left;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    summary {
+      cursor: pointer;
+      user-select: none;
+      color: var(--muted);
     }
 
     .token-row {
       display: flex;
       gap: 8px;
-      margin-top: 8px;
+      margin-top: 10px;
     }
 
     .token-row input {
       padding: 8px 10px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
     }
 
     .token-btn {
@@ -245,322 +161,94 @@
       background: var(--bg);
       color: var(--text);
       font-size: 0.8rem;
-      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-    }
-
-    .token-btn:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .token-status {
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    @media (max-width: 480px) {
-      .top-bar { padding: 16px; }
-      .mode-slider { width: 175px; }
-      .auth-card { padding: 26px 20px; }
     }
   </style>
 </head>
 <body>
 
-  <header class="top-bar">
+  <main class="card">
     <div class="brand">SSC CGL <span>Tracker</span></div>
+    <h1>Enter Your ID</h1>
+    <p class="subtitle">Bas apna Unique ID dalo aur apna progress kholo.</p>
 
-    <div class="mode-slider" id="modeSlider" role="tablist" aria-label="Switch between Login and Register">
-      <div class="slider-thumb"></div>
-      <button type="button" id="loginTab" class="active" role="tab" aria-selected="true">Login</button>
-      <button type="button" id="registerTab" role="tab" aria-selected="false">Register</button>
-    </div>
-  </header>
-
-  <main class="auth-wrapper">
-    <section class="auth-card">
-      <div class="auth-header">
-        <h1 id="formTitle">Welcome Back</h1>
-        <p id="formSubtitle">Sign in to track your SSC CGL preparation.</p>
+    <form id="idForm" autocomplete="off">
+      <div>
+        <label for="uniqueId">Unique ID</label>
+        <input type="text" id="uniqueId" placeholder="e.g. ashu_cgl" required />
       </div>
+      <button type="submit" class="primary-btn">Continue</button>
+    </form>
 
-      <div class="form-viewport">
-        <div class="form-track" id="formTrack">
+    <div class="status" id="statusMsg"></div>
 
-          <!-- Login Form -->
-          <form id="loginForm" autocomplete="off">
-            <div class="input-group">
-              <label for="loginId">User ID</label>
-              <input type="text" id="loginId" placeholder="Enter your ID" required />
-            </div>
-
-            <div class="input-group">
-              <label for="loginPassword">Password</label>
-              <input type="password" id="loginPassword" placeholder="Enter your password" required />
-            </div>
-
-            <button type="submit" class="submit-btn" id="loginBtn">Login</button>
-          </form>
-
-          <!-- Registration Form -->
-          <form id="registerForm" autocomplete="off">
-            <div class="input-group">
-              <label for="regName">Full Name</label>
-              <input type="text" id="regName" placeholder="Your name" required />
-            </div>
-
-            <div class="input-group">
-              <label for="regId">Create User ID</label>
-              <input type="text" id="regId" placeholder="Choose a unique ID" required />
-            </div>
-
-            <div class="input-group">
-              <label for="regPassword">Create Password</label>
-              <input type="password" id="regPassword" placeholder="At least 6 characters" minlength="6" required />
-            </div>
-
-            <div class="input-group">
-              <label for="regTarget">Target Exam Year</label>
-              <input type="number" id="regTarget" value="2029" min="2026" max="2035" required />
-            </div>
-
-            <button type="submit" class="submit-btn" id="regBtn">Create Account</button>
-          </form>
-
-        </div>
+    <!-- Optional: GitHub Sync ke liye token (sirf jab private repo mein save/read karna ho) -->
+    <details>
+      <summary id="syncSummary">GitHub Sync (optional)</summary>
+      <div class="token-row">
+        <input type="password" id="ghToken" placeholder="GitHub Token (only if repo is private)" />
+        <button type="button" class="token-btn" id="saveTokenBtn">Save</button>
       </div>
-
-      <div class="status-msg" id="statusMsg"></div>
-
-      <!-- One-time GitHub Token connection (stored only in this device's browser) -->
-      <div class="token-box" id="tokenBox">
-        <div class="token-status">
-          <span id="tokenStateText">GitHub repo not connected</span>
-          <button type="button" class="token-btn" id="clearTokenBtn" style="display:none;">Disconnect</button>
-        </div>
-        <div class="token-row" id="tokenInputRow">
-          <input type="password" id="ghTokenInput" placeholder="Paste GitHub Token (saved on this device)" />
-          <button type="button" class="token-btn" id="saveTokenBtn">Save</button>
-        </div>
-      </div>
-    </section>
+    </details>
   </main>
 
   <script>
-    // GitHub Config (Exam-Tracker/ssc-cgl-data)
+    const SESSION_KEY = 'ssc_cgl_current_user';
+    const TOKEN_KEY = 'ssc_cgl_gh_token';
     const GITHUB_CONFIG = {
       owner: 'Exam-Tracker',
       repo: 'ssc-cgl-data',
-      branch: 'main',
-      filePath: 'users.json'
+      branch: 'main'
     };
-    const TOKEN_KEY = 'ssc_cgl_gh_token';
-    const SESSION_KEY = 'ssc_cgl_current_user';
 
-    const modeSlider = document.getElementById('modeSlider');
-    const loginTab = document.getElementById('loginTab');
-    const registerTab = document.getElementById('registerTab');
-    const formTrack = document.getElementById('formTrack');
-    const formTitle = document.getElementById('formTitle');
-    const formSubtitle = document.getElementById('formSubtitle');
+    const form = document.getElementById('idForm');
+    const uniqueIdInput = document.getElementById('uniqueId');
     const statusMsg = document.getElementById('statusMsg');
-
-    const tokenStateText = document.getElementById('tokenStateText');
-    const tokenInputRow = document.getElementById('tokenInputRow');
-    const ghTokenInput = document.getElementById('ghTokenInput');
+    const ghTokenInput = document.getElementById('ghToken');
     const saveTokenBtn = document.getElementById('saveTokenBtn');
-    const clearTokenBtn = document.getElementById('clearTokenBtn');
+    const syncSummary = document.getElementById('syncSummary');
 
-    function setStatus(text, type = '') {
-      statusMsg.textContent = text;
-      statusMsg.className = 'status-msg' + (type ? ` ${type}` : '');
+    // Pehle se saved ID ya token dikha de
+    const savedUser = localStorage.getItem(SESSION_KEY);
+    if (savedUser) {
+      uniqueIdInput.value = JSON.parse(savedUser).id || '';
     }
-
-    function updateTokenUI() {
-      const hasToken = !!localStorage.getItem(TOKEN_KEY);
-      if (hasToken) {
-        tokenStateText.textContent = '✓ Connected to Exam-Tracker/ssc-cgl-data';
-        tokenStateText.style.color = '#4ade80';
-        tokenInputRow.style.display = 'none';
-        clearTokenBtn.style.display = 'inline-block';
-      } else {
-        tokenStateText.textContent = 'GitHub repo not connected';
-        tokenStateText.style.color = '#94a3b8';
-        tokenInputRow.style.display = 'flex';
-        clearTokenBtn.style.display = 'none';
-      }
+    if (localStorage.getItem(TOKEN_KEY)) {
+      syncSummary.textContent = '✓ GitHub Sync Connected';
+      syncSummary.style.color = '#4ade80';
     }
 
     saveTokenBtn.addEventListener('click', () => {
       const token = ghTokenInput.value.trim();
-      if (!token) return setStatus('Pehle GitHub token paste karo.', 'error');
+      if (!token) {
+        statusMsg.textContent = 'Pehle token paste karo.';
+        statusMsg.className = 'status error';
+        return;
+      }
       localStorage.setItem(TOKEN_KEY, token);
       ghTokenInput.value = '';
-      updateTokenUI();
-      setStatus('Token saved! Ab Login ya Register karo.', 'success');
+      syncSummary.textContent = '✓ GitHub Sync Connected';
+      syncSummary.style.color = '#4ade80';
+      statusMsg.textContent = 'Token save ho gaya!';
+      statusMsg.className = 'status success';
     });
 
-    clearTokenBtn.addEventListener('click', () => {
-      localStorage.removeItem(TOKEN_KEY);
-      updateTokenUI();
-      setStatus('Token removed from this device.');
-    });
-
-    updateTokenUI();
-
-    function switchMode(mode) {
-      setStatus('');
-      if (mode === 'register') {
-        modeSlider.classList.add('register-mode');
-        formTrack.classList.add('show-register');
-        loginTab.classList.remove('active');
-        registerTab.classList.add('active');
-        loginTab.setAttribute('aria-selected', 'false');
-        registerTab.setAttribute('aria-selected', 'true');
-        formTitle.textContent = 'Create Account';
-        formSubtitle.textContent = 'Start logging your mocks, targets, and progress.';
-      } else {
-        modeSlider.classList.remove('register-mode');
-        formTrack.classList.remove('show-register');
-        registerTab.classList.remove('active');
-        loginTab.classList.add('active');
-        registerTab.setAttribute('aria-selected', 'false');
-        loginTab.setAttribute('aria-selected', 'true');
-        formTitle.textContent = 'Welcome Back';
-        formSubtitle.textContent = 'Sign in to track your SSC CGL preparation.';
-      }
-    }
-
-    loginTab.addEventListener('click', () => switchMode('login'));
-    registerTab.addEventListener('click', () => switchMode('register'));
-
-    async function sha256(text) {
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
-    }
-
-    function apiUrl() {
-      return `https://api.github.com/repos/${GITHUB_CONFIG.owner}/${GITHUB_CONFIG.repo}/contents/${GITHUB_CONFIG.filePath}`;
-    }
-
-    async function fetchUsersFile() {
-      const token = localStorage.getItem(TOKEN_KEY);
-      if (!token) throw new Error('Pehle neeche GitHub Token paste karke Save karo.');
-
-      const res = await fetch(`${apiUrl()}?ref=${GITHUB_CONFIG.branch}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: 'application/vnd.github+json'
-        },
-        cache: 'no-store'
-      });
-
-      if (!res.ok) {
-        if (res.status === 401 || res.status === 403) {
-          throw new Error('GitHub Token invalid hai ya Contents Read/Write permission missing hai.');
-        }
-        throw new Error(`GitHub error (${res.status}): users.json load nahi hua.`);
-      }
-
-      const data = await res.json();
-      const decoded = decodeURIComponent(escape(atob(data.content.replace(/\n/g, ''))));
-      return { json: JSON.parse(decoded), sha: data.sha };
-    }
-
-    async function saveUsersFile(jsonObj, sha, message) {
-      const token = localStorage.getItem(TOKEN_KEY);
-      const content = btoa(unescape(encodeURIComponent(JSON.stringify(jsonObj, null, 2))));
-
-      const res = await fetch(apiUrl(), {
-        method: 'PUT',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: 'application/vnd.github+json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          message,
-          content,
-          sha,
-          branch: GITHUB_CONFIG.branch
-        })
-      });
-
-      if (!res.ok) {
-        throw new Error(`Save failed (${res.status}).`);
-      }
-    }
-
-    // Login Handler
-    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const btn = document.getElementById('loginBtn');
-      const id = document.getElementById('loginId').value.trim();
-      const password = document.getElementById('loginPassword').value;
+      const rawId = uniqueIdInput.value.trim();
+      const cleanId = rawId.toLowerCase().replace(/[^a-z0-9_-]/g, '');
 
-      btn.disabled = true;
-      setStatus('Verifying credentials...');
-
-      try {
-        const { json } = await fetchUsersFile();
-        const hash = await sha256(password);
-        const user = (json.users || []).find(u => u.id === id && u.passwordHash === hash);
-
-        if (!user) {
-          setStatus('Galat User ID ya Password.', 'error');
-        } else {
-          localStorage.setItem(SESSION_KEY, JSON.stringify({
-            id: user.id,
-            name: user.name,
-            targetYear: user.targetYear
-          }));
-          setStatus(`Welcome, ${user.name}! Login successful.`, 'success');
-          // Next step: window.location.href = 'dashboard.html';
-        }
-      } catch (err) {
-        setStatus(err.message, 'error');
-      } finally {
-        btn.disabled = false;
+      if (!cleanId) {
+        statusMsg.textContent = 'Valid ID dalo (letters, numbers, _ ya -).';
+        statusMsg.className = 'status error';
+        return;
       }
-    });
 
-    // Register Handler
-    document.getElementById('registerForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById('regBtn');
-      const name = document.getElementById('regName').value.trim();
-      const id = document.getElementById('regId').value.trim();
-      const password = document.getElementById('regPassword').value;
-      const targetYear = Number(document.getElementById('regTarget').value);
-
-      btn.disabled = true;
-      setStatus('Saving account to GitHub...');
-
-      try {
-        const { json, sha } = await fetchUsersFile();
-        if (!Array.isArray(json.users)) json.users = [];
-
-        if (json.users.some(u => u.id === id)) {
-          setStatus('Ye User ID pehle se exist karta hai.', 'error');
-          return;
-        }
-
-        const passwordHash = await sha256(password);
-        json.users.push({ id, name, targetYear, passwordHash });
-
-        await saveUsersFile(json, sha, `Register user: ${id}`);
-        setStatus('Account created! Ab Login tab se sign in karo.', 'success');
-        document.getElementById('registerForm').reset();
-        switchMode('login');
-      } catch (err) {
-        setStatus(err.message, 'error');
-      } finally {
-        btn.disabled = false;
-      }
+      localStorage.setItem(SESSION_KEY, JSON.stringify({ id: cleanId }));
+      statusMsg.textContent = `Logged in as "${cleanId}"! Dashboard ready karne ko bolo.`;
+      statusMsg.className = 'status success';
+      // Next step: window.location.href = 'dashboard.html';
     });
   </script>
 </body>
