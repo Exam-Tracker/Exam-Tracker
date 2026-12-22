@@ -991,7 +991,7 @@
       catch (_) { return {}; }
     })();
 
-    const USER_ID = (userObj.id || 'default').toLowerCase().replace(/[^a-z0-9_-]/g, '') || 'default';
+    const USER_ID = (userObj.id || 'ifsashutosh').toLowerCase().replace(/[^a-z0-9_-]/g, '') || 'ifsashutosh';
     if (userObj.name) {
       document.getElementById('userName').textContent = userObj.name;
     }
@@ -1992,7 +1992,7 @@
       });
     }
 
-    // Initial Renders (from local cache immediately, then live-updated by Firestore)
+    // Initial Renders (from local cache immediately, then live-updated by Firestore).
     updateTimers();
     setInterval(updateTimers, 1000);
     renderAdvicePills();
