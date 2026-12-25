@@ -196,6 +196,76 @@
       font-style: normal;
     }
 
+    /* Clickable Subject Summary Cards */
+    .summary-card {
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.15s, background 0.2s;
+    }
+    .summary-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .summary-card.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    /* Collapsible Ongoing Card Body */
+    .ongoing-details {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .ongoing-details.collapsed {
+      display: none;
+    }
+    .ongoing-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Hanging Monkey PYQ Reminder Bubble */
+    .hanging-monkey-wrap {
+      flex-direction: column;
+      align-items: center;
+      pointer-events: auto;
+    }
+    .monkey-bubble {
+      margin-top: -6px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 0.76rem;
+      font-weight: 700;
+      line-height: 1.35;
+      padding: 8px 11px;
+      border-radius: 12px;
+      text-align: center;
+      max-width: 195px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+      position: relative;
+    }
+    .monkey-bubble::before {
+      content: "";
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-bottom: 6px solid #f8fafc;
+    }
+    .monkey-bubble span {
+      display: block;
+      font-weight: 600;
+      font-size: 0.7rem;
+      color: #475569;
+      margin-top: 3px;
+    }
+
     .nav-btn {
       width: 100%;
       text-align: left;
@@ -800,6 +870,11 @@
           <circle cx="62.5" cy="52" r="1.2" fill="#5a341a"/>
           <path d="M52 57 Q60 63 68 57" fill="none" stroke="#5a341a" stroke-width="2" stroke-linecap="round"/>
         </svg>
+
+        <div class="monkey-bubble" id="monkeyReminder" title="Click for another reminder">
+          Checking pending PYQs...
+        </div>
+
       </div>
 
       <!-- Quote Box below the left section -->
@@ -1327,6 +1402,7 @@
 
     let activeAdviceSubject = 'maths';
     let activeProgressSubject = 'maths';
+    let expandedOngoing = {};
 
     function getLocalDateStr(d = new Date()) {
       const y = d.getFullYear();
@@ -1575,7 +1651,6 @@
         chapterMeta[key] = {
           notes: false,
           pyqs: false,
-          mock: false,
           ongoing: false,
           totalLectures: 0,
           lecturesDone: {},
@@ -1593,7 +1668,7 @@
 
     function getSubjectStats(subj) {
       const list = SYLLABUS[subj];
-      const totalCheckpoints = list.length * 3;
+      const totalCheckpoints = list.length * 2;
       let doneCheckpoints = 0;
       let completeChapters = 0;
 
@@ -1603,8 +1678,7 @@
         if (m) {
           if (m.notes) doneCheckpoints++;
           if (m.pyqs) doneCheckpoints++;
-          if (m.mock) doneCheckpoints++;
-          if (m.notes && m.pyqs && m.mock) completeChapters++;
+          if (m.notes && m.pyqs) completeChapters++;
         }
       });
 
@@ -1612,30 +1686,85 @@
       return { completeChapters, totalChapters: list.length, doneCheckpoints, totalCheckpoints, pct };
     }
 
-    function renderOngoingChapters() {
-      const wrap = document.getElementById('ongoingChaptersList');
-      const badge = document.getElementById('ongoingCountBadge');
-      const ongoingItems = [];
+    function updateMonkeyReminder() {
+      const el = document.getElementById('monkeyReminder');
+      if (!el) return;
 
+      const pending = [];
       SUBJECTS.forEach(s => {
         SYLLABUS[s.key].forEach(ch => {
           const key = chapterKey(s.key, ch);
           const m = chapterMeta[key];
-          if (m && m.ongoing) {
-            ongoingItems.push({ subj: s, ch, key, m });
+          if (!m || !m.ongoing) return;
+
+          const totalPyqs = Math.max(0, Number(m.totalPyqs) || 0);
+          const numSets = Math.ceil(totalPyqs / 50);
+
+          if (numSets > 0) {
+            const leftSets = [];
+            for (let i = 0; i < numSets; i++) {
+              const start = i * 50 + 1;
+              const end = Math.min(totalPyqs, (i + 1) * 50);
+              const setId = `${start}-${end}`;
+              if (!m.pyqSetsDone || !m.pyqSetsDone[setId]) leftSets.push(setId);
+            }
+            if (leftSets.length > 0) {
+              pending.push({
+                subj: s.label,
+                ch,
+                detail: `${leftSets.length} set${leftSets.length > 1 ? 's' : ''} left (next: ${leftSets[0]})`
+              });
+            }
+          } else if (!m.pyqs) {
+            pending.push({
+              subj: s.label,
+              ch,
+              detail: 'PYQs pending — set total PYQs!'
+            });
           }
         });
       });
 
-      badge.textContent = `${ongoingItems.length} ongoing`;
+      if (!pending.length) {
+        el.innerHTML = `No pending PYQs!<span>Ongoing chapters look clean</span>`;
+        return;
+      }
+
+      const pick = pending[Math.floor(Math.random() * pending.length)];
+      el.innerHTML = `PYQs due: ${escapeHtml(pick.ch)}<span>${pick.subj} • ${escapeHtml(pick.detail)}</span>`;
+    }
+
+    document.getElementById('monkeyReminder')?.addEventListener('click', updateMonkeyReminder);
+
+    function renderOngoingChapters() {
+      const wrap = document.getElementById('ongoingChaptersList');
+      const badge = document.getElementById('ongoingCountBadge');
+      const activeSubjObj = SUBJECTS.find(s => s.key === activeProgressSubject);
+      const ongoingItems = [];
+
+      SYLLABUS[activeProgressSubject].forEach(ch => {
+        const key = chapterKey(activeProgressSubject, ch);
+        const m = chapterMeta[key];
+        if (m && m.ongoing) {
+          ongoingItems.push({ subj: activeSubjObj, ch, key, m });
+        }
+      });
+
+      badge.textContent = `${ongoingItems.length} ongoing • ${activeSubjObj.label}`;
 
       if (!ongoingItems.length) {
-        wrap.innerHTML = `<div class="empty-msg">No ongoing chapters yet. Click <strong>"Set Ongoing"</strong> on any chapter below to track lectures & PYQ sets of 50.</div>`;
+        wrap.innerHTML = `<div class="empty-msg">No ongoing chapters in <strong>${activeSubjObj.label}</strong> yet. Click <strong>"Set Ongoing"</strong> on any chapter below.</div>`;
+        updateMonkeyReminder();
         return;
       }
 
       wrap.innerHTML = ongoingItems.map(({ subj, ch, key, m }) => {
+        const isOpen = !!expandedOngoing[key];
         const lecCount = Math.max(0, Number(m.totalLectures) || 0);
+        const lecDoneCount = lecCount > 0
+          ? Object.entries(m.lecturesDone || {}).filter(([n, v]) => Number(n) <= lecCount && v).length
+          : 0;
+
         const lectureBoxes = lecCount > 0 ? Array.from({ length: lecCount }, (_, i) => {
           const idx = i + 1;
           const checked = !!(m.lecturesDone && m.lecturesDone[idx]);
@@ -1649,6 +1778,11 @@
 
         const totalPyqs = Math.max(0, Number(m.totalPyqs) || 0);
         const numSets = Math.ceil(totalPyqs / 50);
+        const pyqDoneCount = numSets > 0
+          ? Array.from({ length: numSets }, (_, i) => `${i * 50 + 1}-${Math.min(totalPyqs, (i + 1) * 50)}`)
+              .filter(id => m.pyqSetsDone && m.pyqSetsDone[id]).length
+          : 0;
+
         const pyqBoxes = numSets > 0 ? Array.from({ length: numSets }, (_, i) => {
           const start = i * 50 + 1;
           const end = Math.min(totalPyqs, (i + 1) * 50);
@@ -1664,57 +1798,73 @@
 
         return `
           <div class="ongoing-card">
-            <div class="ongoing-head">
+            <div class="ongoing-head" style="margin-bottom:${isOpen ? '12px' : '0'};">
               <div class="ongoing-title">
                 <span class="badge ongoing">${subj.label}</span>
                 <span>${escapeHtml(ch)}</span>
+                <span class="muted" style="font-size:0.78rem; font-weight:500;">
+                  (${lecDoneCount}/${lecCount} lec • ${pyqDoneCount}/${numSets} PYQ sets)
+                </span>
               </div>
-              <button type="button" class="btn-ghost" data-remove-ongoing="${escapeHtml(key)}">Remove from Ongoing</button>
+              <div class="ongoing-actions">
+                <button type="button" class="btn-secondary" data-toggle-expand="${escapeHtml(key)}">
+                  ${isOpen ? 'Show less ▴' : 'Show more ▾'}
+                </button>
+                <button type="button" class="btn-ghost" data-remove-ongoing="${escapeHtml(key)}">Remove</button>
+              </div>
             </div>
 
-            <div class="check-pills">
-              <label class="check-pill ${m.notes ? 'done' : ''}">
-                <input type="checkbox" data-cp-key="${escapeHtml(key)}" data-cp-field="notes" ${m.notes ? 'checked' : ''} />
-                <span>Notes</span>
-              </label>
-              <label class="check-pill ${m.pyqs ? 'done' : ''}">
-                <input type="checkbox" data-cp-key="${escapeHtml(key)}" data-cp-field="pyqs" ${m.pyqs ? 'checked' : ''} />
-                <span>PYQs Done</span>
-              </label>
-              <label class="check-pill ${m.mock ? 'done' : ''}">
-                <input type="checkbox" data-cp-key="${escapeHtml(key)}" data-cp-field="mock" ${m.mock ? 'checked' : ''} />
-                <span>Mock Test</span>
-              </label>
-            </div>
+            <div class="ongoing-details ${isOpen ? '' : 'collapsed'}">
+              <div class="check-pills">
+                <label class="check-pill ${m.notes ? 'done' : ''}">
+                  <input type="checkbox" data-cp-key="${escapeHtml(key)}" data-cp-field="notes" ${m.notes ? 'checked' : ''} />
+                  <span>Notes</span>
+                </label>
+                <label class="check-pill ${m.pyqs ? 'done' : ''}">
+                  <input type="checkbox" data-cp-key="${escapeHtml(key)}" data-cp-field="pyqs" ${m.pyqs ? 'checked' : ''} />
+                  <span>PYQs Done</span>
+                </label>
+              </div>
 
-            <div class="ongoing-subbox">
-              <div class="ongoing-subhead">
-                <span>Lectures Progress</span>
-                <div class="form-row">
-                  <input type="number" min="0" max="200" value="${lecCount || ''}" placeholder="Total Lectures" style="width:130px; padding:5px 8px;" data-lec-input="${escapeHtml(key)}" />
-                  <button type="button" class="btn-secondary" data-lec-set="${escapeHtml(key)}">Set Lectures</button>
+              <div class="ongoing-subbox">
+                <div class="ongoing-subhead">
+                  <span>Lectures Progress</span>
+                  <div class="form-row">
+                    <input type="number" min="0" max="200" value="${lecCount || ''}" placeholder="Total Lectures" style="width:130px; padding:5px 8px;" data-lec-input="${escapeHtml(key)}" />
+                    <button type="button" class="btn-secondary" data-lec-set="${escapeHtml(key)}">Set Lectures</button>
+                  </div>
                 </div>
+                <div class="check-pills">${lectureBoxes}</div>
               </div>
-              <div class="check-pills">${lectureBoxes}</div>
-            </div>
 
-            <div class="ongoing-subbox">
-              <div class="ongoing-subhead">
-                <span>PYQs Breakdown (Sets of 50)</span>
-                <div class="form-row">
-                  <input type="number" min="0" max="5000" value="${totalPyqs || ''}" placeholder="Total PYQs" style="width:130px; padding:5px 8px;" data-pyq-input="${escapeHtml(key)}" />
-                  <button type="button" class="btn-secondary" data-pyq-set="${escapeHtml(key)}">Split by 50</button>
+              <div class="ongoing-subbox">
+                <div class="ongoing-subhead">
+                  <span>PYQs Breakdown (Sets of 50)</span>
+                  <div class="form-row">
+                    <input type="number" min="0" max="5000" value="${totalPyqs || ''}" placeholder="Total PYQs" style="width:130px; padding:5px 8px;" data-pyq-input="${escapeHtml(key)}" />
+                    <button type="button" class="btn-secondary" data-pyq-set="${escapeHtml(key)}">Split by 50</button>
+                  </div>
                 </div>
+                <div class="check-pills">${pyqBoxes}</div>
               </div>
-              <div class="check-pills">${pyqBoxes}</div>
             </div>
           </div>
         `;
       }).join('');
 
+      wrap.querySelectorAll('[data-toggle-expand]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.toggleExpand;
+          expandedOngoing[key] = !expandedOngoing[key];
+          renderOngoingChapters();
+        });
+      });
+
       wrap.querySelectorAll('[data-remove-ongoing]').forEach(btn => {
         btn.addEventListener('click', () => {
-          getMeta(btn.dataset.removeOngoing).ongoing = false;
+          const key = btn.dataset.removeOngoing;
+          getMeta(key).ongoing = false;
+          delete expandedOngoing[key];
           saveMeta();
           renderProgressAndSyllabus();
         });
@@ -1783,6 +1933,8 @@
           renderProgressAndSyllabus();
         });
       });
+
+      updateMonkeyReminder();
     }
 
     function renderProgressAndSyllabus() {
@@ -1795,7 +1947,7 @@
         totalDoneCh += st.completeChapters;
         totalAllCh += st.totalChapters;
         return `
-          <div class="summary-card">
+          <div class="summary-card ${s.key === activeProgressSubject ? 'active' : ''}" data-summary-subj="${s.key}">
             <div class="title">${s.label}</div>
             <div class="count">${st.completeChapters}/${st.totalChapters} chapters • ${st.pct}% checkpoints</div>
             <div class="progress-track">
@@ -1812,6 +1964,12 @@
       document.getElementById('overallProgressLabel').textContent = `${totalDoneCh}/${totalAllCh} chapters • ${overallPct}% checkpoints`;
       document.getElementById('overallProgressFill').style.width = `${overallPct}%`;
       document.getElementById('subjectSummaryGrid').innerHTML = summaryHtml;
+      document.querySelectorAll('[data-summary-subj]').forEach(card => {
+        card.addEventListener('click', () => {
+          activeProgressSubject = card.dataset.summarySubj;
+          renderProgressAndSyllabus();
+        });
+      });
 
       renderOngoingChapters();
 
@@ -1839,7 +1997,7 @@
       chGrid.innerHTML = SYLLABUS[activeProgressSubject].map(ch => {
         const key = chapterKey(activeProgressSubject, ch);
         const m = getMeta(key);
-        const done = m.notes && m.pyqs && m.mock;
+        const done = m.notes && m.pyqs;
         return `
           <div class="chapter-card ${done ? 'done' : ''}">
             <div class="chapter-card-top">
@@ -1856,10 +2014,6 @@
               <label class="check-pill ${m.pyqs ? 'done' : ''}">
                 <input type="checkbox" data-ch-key="${escapeHtml(key)}" data-ch-field="pyqs" ${m.pyqs ? 'checked' : ''} />
                 <span>PYQs</span>
-              </label>
-              <label class="check-pill ${m.mock ? 'done' : ''}">
-                <input type="checkbox" data-ch-key="${escapeHtml(key)}" data-ch-field="mock" ${m.mock ? 'checked' : ''} />
-                <span>Mock Test</span>
               </label>
             </div>
           </div>
@@ -1896,7 +2050,7 @@
               ${SYLLABUS[s.key].map(ch => {
                 const key = chapterKey(s.key, ch);
                 const m = chapterMeta[key];
-                const isDone = m && m.notes && m.pyqs && m.mock;
+                const isDone = m && m.notes && m.pyqs;
                 const isOngoing = m && m.ongoing && !isDone;
                 const cls = isDone ? 'done' : (isOngoing ? 'ongoing' : '');
                 const prefix = isDone ? '✓ ' : (isOngoing ? '● ' : '');
@@ -2104,6 +2258,7 @@
     // Initial Renders (from local cache immediately, then live-updated by Firestore).
     updateTimers();
     setInterval(updateTimers, 1000);
+    setInterval(updateMonkeyReminder, 12000);
     renderAdvicePills();
     renderAdviceList();
     renderProgressAndSyllabus();
